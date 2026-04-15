@@ -1,0 +1,67 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: velvet-vine-webhook-middleware
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: false
+
+# Webhook security configuration
+webhook:
+  signature:
+    secret: "${WEBHOOK_SECRET:velvet-vine-super-secret-key-2024}"
+    header-name: "X-Webhook-Signature"
+    algorithm: "HmacSHA256"
+    tolerance-seconds: 18000
+
+  # Supported event types that trigger downstream processing
+  events:
+    accepted:
+      - "delivered"
+    ignored:
+      - "in_transit"
+      - "label_created"
+      - "out_for_delivery"
+      - "pickup_available"
+
+  # Carrier configuration (extensible)
+  carriers:
+    supported:
+      - "generic"
+      - "fedex"
+      - "ups"
+
+# Downstream mock API endpoints
+downstream:
+  loyalty:
+    url: "${LOYALTY_API_URL:http://localhost:9090/api/loyalty/points}"
+    timeout-ms: 5000
+  notification:
+    url: "${NOTIFICATION_API_URL:http://localhost:9090/api/notifications/send}"
+    timeout-ms: 5000
+
+# Retry configuration
+retry:
+  max-attempts: 3
+  initial-interval-ms: 1000
+  multiplier: 2.0
+  max-interval-ms: 10000
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.velvetvine.webhook: DEBUG
+    org.springframework.retry: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{trackingNumber}] %logger{36} - %msg%n"

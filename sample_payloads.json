@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Velvet & Vine Webhook Tests",
+    "description": "A collection of API requests to seamlessly test the Ship-to-Smile webhook middleware without needing terminal commands.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Success Scenario (Delivered)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Signature",
+            "value": "69b07f2920145785c1aa724d19a8bf83f77ece11f13804ff3b25b759569a5d64"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/webhooks/shipping",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "webhooks",
+            "shipping"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tracking_number\": \"TRK-123456789\",\n  \"carrier\": \"generic\",\n  \"recipient_email\": \"customer@example.com\",\n  \"order_id\": \"ORD-9876\",\n  \"webhook_id\": \"wh-001\",\n  \"issued_at\": \"2026-04-15T09:04:31Z\",\n  \"event\": {\n    \"event_type\": \"delivered\",\n    \"timestamp\": \"2026-04-15T09:04:31Z\",\n    \"location\": {\n      \"city\": \"New York\",\n      \"state\": \"NY\",\n      \"country\": \"USA\"\n    },\n    \"description\": \"Package was delivered to front porch\",\n    \"carrier_code\": \"FDX\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Failure/Ignored Scenario (In Transit)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Signature",
+            "value": "98d37759c9c194618e22f1f759db63e7039f9a22166108b0224fe3e1ab0a9311"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/webhooks/shipping",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "webhooks",
+            "shipping"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tracking_number\": \"TRK-999999\",\n  \"carrier\": \"generic\",\n  \"recipient_email\": \"customer@example.com\",\n  \"order_id\": \"ORD-9876\",\n  \"webhook_id\": \"wh-002\",\n  \"issued_at\": \"2026-04-15T09:04:31Z\",\n  \"event\": {\n    \"event_type\": \"in_transit\",\n    \"timestamp\": \"2026-04-15T09:04:31Z\",\n    \"location\": {\n      \"city\": \"Chicago\",\n      \"state\": \"IL\",\n      \"country\": \"USA\"\n    },\n    \"description\": \"Package left facility\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Invalid Signature Scenario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Webhook-Signature",
+            "value": "wrong-signature-12345"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/webhooks/shipping",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "webhooks",
+            "shipping"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tracking_number\": \"TRK-123456789\",\n  \"carrier\": \"generic\",\n  \"recipient_email\": \"customer@example.com\",\n  \"order_id\": \"ORD-9876\",\n  \"webhook_id\": \"wh-003\",\n  \"issued_at\": \"2026-04-15T09:04:31Z\",\n  \"event\": {\n    \"event_type\": \"delivered\",\n    \"timestamp\": \"2026-04-15T09:04:31Z\",\n    \"location\": {\n      \"city\": \"New York\",\n      \"state\": \"NY\",\n      \"country\": \"USA\"\n    },\n    \"description\": \"Package was delivered to front porch\",\n    \"carrier_code\": \"FDX\"\n  }\n}"
+        }
+      }
+    }
+  ]
+}
